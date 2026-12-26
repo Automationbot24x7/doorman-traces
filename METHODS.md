@@ -85,7 +85,7 @@ You can run the fictional demo without installing anything in the main agent. Fo
   "min_tokens": 50000,
   "files": {"mail": "/absolute/path/to/my-export.txt"},
   "pages": {"board": "https://example.org/"},
-  "about": "I enter contests and follow result dates."
+  "about": "I’m waiting for a shortlist and any change to the results date."
 }
 ```
 

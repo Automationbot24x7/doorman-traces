@@ -17,7 +17,7 @@ This is a [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026
 3. Select **Restore mail**. The change in the results date reaches the reader.
 4. Compare the [before](docs/evidence/conversation-before.jpg) and [after](docs/evidence/conversation-after.jpg) views in Sentry. An instrumentation bug originally hid both model calls from Conversations.
 
-| Recorded turn | Model input + output | Agent time | Result |
+| Recorded turn | Model input + output | Local check time | Result |
 | --- | ---: | ---: | --- |
 | [Arrival](docs/evidence/trace-arrival.jpg) | 559 + 9 | 2.135 s | Shortlist notice |
 | [Repeat](docs/evidence/trace-repeat.jpg) | 0 + 0 | 0.011 s | No changes detected |
@@ -118,6 +118,6 @@ The first command imports turns whose prompts were in the past two days. The sec
 
 ## Credits and scope
 
-Work on this entry began December 24, 2026. The coding agent and earlier chat logs were existing inputs. The watcher, Doorman, experiment, replay study and illustrated demo were made for this challenge. The idea and review were mine. I used AI assistance for coding and drafting. The narration is synthetic.
+I started Doorman on December 24, 2026. The coding agent and historical logs already existed. I built the watcher, the local agent, the timing experiment, the replay study and the illustrated demo for this challenge.
 
 See [methods and attribution](METHODS.md#sources-and-attribution) for the model, harnesses, rates, book and font. The data in this repository excludes personal messages and the original private source material.
