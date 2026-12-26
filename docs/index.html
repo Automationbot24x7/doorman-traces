@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Doorman · Two words and a 524,959-token cache write</title>
+  <meta name="description" content="A case study in Sentry Agent Tracing. Inspect a 58-second answer, 80 timed chats and a local agent that knows when it couldn’t check the mail.">
+  <meta name="theme-color" content="#fff6e4">
+  <meta property="og:title" content="I asked “Any news?” My agent wrote 524,959 tokens to cache.">
+  <meta property="og:description" content="A 74-second film, real Sentry traces and a four-turn agent replay.">
+  <meta property="og:image" content="https://automationbot24x7.github.io/doorman-traces/cover.png">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="bell.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href="font/bricolage-latin.woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to story</a>
+<header class="bar wrap">
+  <a class="brand" href="#top"><img src="bell.svg" width="47" height="47" alt="">Doorman</a>
+  <nav aria-label="Main">
+    <a href="#trace">The trace</a>
+    <a href="#test">Experiment</a>
+    <a href="#desk">Replay</a>
+    <a href="#score">Results</a>
+  </nav>
+  <a class="repo" href="https://github.com/Automationbot24x7/doorman-traces"><span aria-hidden="true">&lt;/&gt;</span> GitHub <span aria-hidden="true">↗</span></a>
+</header>
+<main id="main">
+  <section class="hero wrap" aria-labelledby="headline">
+    <div class="lede">
+      <p class="kicker">Sentry Agent Tracing</p>
+      <h1 id="headline">“Any news?”<br><em>524,959</em> <span>tokens.</span></h1>
+      <p>That’s how much my agent wrote to cache on the first call. The full reply took 58 seconds. It started with <strong>“Nothing new, bro.”</strong></p>
+      <div class="actions">
+        <a class="button" id="watch" href="doorman.mp4"><svg viewBox="0 0 18 20" width="15" height="17" aria-hidden="true"><path d="M1 1v18L17 10Z" fill="currentColor"/></svg> Watch the demo <span>1:14</span></a>
+        <a class="link" href="#desk"><span class="long">Try the</span> replay <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="illustration">
+        <canvas width="1600" height="900" id="scene" role="img" aria-label="A visitor asks for news. A sleeping giant upstairs holds the long conversation. A doorman downstairs can check the mail first.">A sleeping giant and a doorman at a snowy hotel.</canvas>
+        <button id="pause" aria-label="Pause animation" title="Pause animation" hidden><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path fill="currentColor" d="M0 0h4v14H0zm8 0h4v14H8z"/></svg></button>
+        <div id="progress"></div>
+      </div>
+      <div class="direct" role="group" aria-label="Play an illustration">
+        <span>Play a scene</span>
+        <button data-act="cold">Wake the giant</button>
+        <button data-act="quiet">Quiet desk</button>
+        <button data-act="news">New mail</button>
+      </div>
+      <div class="sr" aria-live="polite" id="narrative"></div>
+    </div>
+  </section>
+  <noscript><p class="wrap">The film and screenshots work without JavaScript. Enable it for the interactive replays.</p></noscript>
+
+  <section class="dark" id="trace">
+    <div class="wrap spread section">
+      <div>
+        <p class="kicker">01 / The trace</p>
+        <h2>I was away for <br>175 minutes.</h2>
+        <p>Those minutes belonged to me. I gave them their own <code>human.wait</code> span so I could time the agent separately.</p>
+        <p>The agent made five model calls and five tool calls in <b>58.42 seconds</b>. In Sentry, opening the first model call revealed what happened to the conversation while I was away.</p>
+        <p class="small">One historical turn from November 30, imported with its original timestamps. The screenshots show only the short question and the opening of the answer.</p>
+        <div class="row">
+          <a class="link" data-proof href="evidence/write.jpg">Inspect the call ↗</a>
+          <a class="link" data-proof href="evidence/answer.jpg">Read the opening ↗</a>
+        </div>
+      </div>
+      <div class="receipt">
+        <div class="stub"><b>First model call</b><span>7.70 s</span></div>
+        <p class="mono">Opus 5.5 &nbsp; / &nbsp; Trace 6871a02b</p>
+        <dl>
+          <div><dt>Fresh input</dt><dd>4</dd></div>
+          <div><dt>Read from cache</dt><dd>49,407</dd></div>
+          <div class="written"><dt>Written to cache</dt><dd>524,959</dd></div>
+          <div class="total"><dt>Input tokens</dt><dd>574,370</dd></div>
+          <div><dt>Output tokens</dt><dd>330</dd></div>
+        </dl>
+        <div class="bill"><strong>$4.20</strong> <span>List value of the cache write <br>at $8 per million tokens</span></div>
+        <p class="small">The entire turn was worth about $4.75 at list prices. I pay a flat rate.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="test">
+    <div class="spread intro">
+      <div>
+        <p class="kicker">02 / The experiment</p>
+        <h2>Same book. <br>Three seconds apart.</h2>
+      </div>
+      <div><p>A <a data-proof href="evidence/hour.jpg">Sentry chart of one long chat</a> pointed to an hour. I gave 80 separate conversations the same book and a unique prefix. Each got one follow-up. I varied the wait and the cache setting.</p>
+      <p class="small">50 trials with a one-hour setting and 30 with five minutes. All 80 chats used Haiku 5.5. Select a bar to see the measurements.</p></div>
+    </div>
+    <div class="lab" id="lab" hidden>
+      <div class="lab-head">
+        <h3>Tokens written on the follow-up</h3>
+        <div class="choice" role="group" aria-label="Cache setting"><button data-ttl="60" aria-pressed="true">1 hour</button><button data-ttl="5" aria-pressed="false">5 min</button></div>
+      </div>
+      <div class="chart" id="chart" aria-label="Mean cache writes by planned wait"></div>
+      <div class="axes" aria-hidden="true"><span></span><span>Planned wait in minutes</span><span></span></div>
+      <div class="measure">
+        <div><label for="wait">Planned wait</label><input type="range" id="wait" min="0" value="0" step="1"></div>
+        <output id="result" for="wait"></output>
+      </div>
+      <p id="finding"></p>
+    </div>
+    <div class="explainer">
+      <p><strong>Watch the units.</strong> A planned wait of 60.10 minutes is one hour and six seconds. At nine seconds past the hour, the next pair averaged 53,744 cache writes, up from 34. These are sampled waits. Exact server expiry is unknown.</p>
+      <p><strong>Did the answer slow down?</strong> Median reported API times in the one-hour group were 2.22 seconds warm and 2.18 cold. The big jump was in writes. This test cannot explain every second of the original reply.</p>
+    </div>
+    <div class="row"><a class="link" data-proof href="evidence/book-hour.jpg">Open the Sentry chart ↗</a> <a class="link" href="data/timings.json" download>Get all 80 trials ↓</a></div>
+  </section>
+
+  <section id="desk" class="desk">
+    <div class="wrap section">
+      <div class="spread intro">
+        <div>
+          <p class="kicker">03 / At the front desk</p>
+          <h2>Ask without waking <br>the giant.</h2>
+        </div>
+        <div><p>My first agent invented a source called “Promotions page.” Now Python checks each configured source. A small local model ranks the new items. You see their actual words and decide whether to call the big agent.</p>
+          <div class="row"><a class="link" data-proof href="evidence/failed-tool.jpg">Failed lookup ↗</a><a class="link" data-proof href="evidence/fixed-tool.jpg">Same case, fixed lookup ↗</a></div>
+        </div>
+      </div>
+      <div class="run" id="run" hidden>
+        <div class="run-header"><h3>Replay the four checks</h3><span>Recorded locally · Fictional inbox</span></div>
+        <div class="turns" role="group" aria-label="Choose a recorded turn">
+          <button data-turn="0" aria-pressed="true"><span>1</span> Mail arrives</button>
+          <button data-turn="1" aria-pressed="false"><span>2</span> Ask again</button>
+          <button data-turn="2" aria-pressed="false"><span>3</span> Lose mail access</button>
+          <button data-turn="3" aria-pressed="false"><span>4</span> Restore mail</button>
+        </div>
+        <div class="console">
+          <div>
+            <div class="mono">Question &nbsp; / &nbsp; “any news?”</div>
+            <div id="calls"></div>
+            <div class="mono" id="receipt"></div>
+          </div>
+          <div class="answer">
+            <p id="state" class="mono"></p>
+            <p id="reply" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="run-footer"><span id="id" class="mono"></span><button id="again">Replay this check <span aria-hidden="true">↻</span></button></div>
+      </div>
+      <p id="replay-fallback">The <a href="data/session.json">actual four checks</a> are also shown in the <a href="evidence/conversation-after.jpg" data-proof>Sentry conversation</a>.</p>
+      <div class="fine"><span>Recorded output from <a href="https://github.com/Automationbot24x7/doorman-traces/blob/main/demo.py">demo.py</a> using Qwen3.5-4B on llama.cpp. No model runs in this page.</span><a class="link" data-proof href="evidence/mailbox-down.jpg">See the failed mail tool ↗</a></div>
+    </div>
+  </section>
+
+  <section id="scope" class="wrap section">
+    <div class="spread intro">
+      <div>
+        <p class="kicker">04 / The missing model calls</p>
+        <h2>Two in the traces. <br>Zero in Conversations.</h2>
+      </div>
+      <div>
+        <p>The <a href="evidence/demo.jpg" data-proof>first run’s trace</a> showed 568 tokens on arrival. Recovery added 542. Sentry grouped four traces but counted zero model calls. My child spans lacked the conversation ID.</p>
+        <p>With Python SDK 3.1.0, my manual spans read that ID from the current scope. I set it there inside the isolation block and ran the four checks again.</p>
+      </div>
+    </div>
+    <pre><code>with sentry_sdk.isolation_scope():
+    sentry_sdk.get_current_scope().set_conversation_id(cid)</code></pre>
+    <div class="proofs">
+      <figure>
+        <a href="evidence/conversation-before.jpg" data-proof><img alt="Sentry Conversations before the fix. Four top-level agent rows. Zero model calls or tokens." loading="lazy" width="1268" height="476" src="evidence/conversation-before.jpg"></a>
+        <figcaption><b>Before</b> &nbsp; 4 traces, 0 calls, 0 tokens</figcaption>
+      </figure>
+      <figure>
+        <a href="evidence/conversation-after.jpg" data-proof><img alt="Sentry Conversations after setting the ID on the current scope. Four agents, two calls and 1.1K tokens." loading="lazy" width="1268" height="667" src="evidence/conversation-after.jpg"></a>
+        <figcaption><b>After</b> &nbsp; 4 traces, 2 calls, 1,110 tokens</figcaption>
+      </figure>
+    </div>
+    <p class="small">The two red spans are one deliberately broken mailbox, recorded on both the tool and the agent. <a href="https://github.com/Automationbot24x7/doorman-traces/blob/main/experiments/scope_probe.py">Reproduce the scope issue offline ↗</a></p>
+  </section>
+
+  <section id="score" class="dark">
+    <div class="wrap section">
+      <div class="spread intro">
+        <div>
+          <p class="kicker">05 / The reality check</p>
+          <h2>Would I let it decide <br>when to wake me?</h2>
+        </div>
+        <div>
+          <p><strong>No.</strong> I replayed 83 past questions against saved source excerpts. On 15 of 23 quiet checks, the sorter still marked something as a priority. I kept the decision with the reader.</p>
+          <p>It also taught me a lesson about scoring. My first grader could see text the reader couldn’t. Widening the excerpts from 70 or 260 characters to 300 made seven more clues visible.</p>
+        </div>
+      </div>
+      <div id="scores" hidden>
+        <div class="variant" role="group" aria-label="Compare ways of displaying results">
+          <button data-method="first" aria-pressed="false">First agent</button>
+          <button data-method="source" aria-pressed="false">Source order</button>
+          <button data-method="ranked" aria-pressed="false">Short excerpts</button>
+          <button data-method="expanded" aria-pressed="true">Wider excerpts</button>
+        </div>
+        <div class="score-content">
+          <div><div aria-live="polite" id="total"></div><p id="explanation"></p></div>
+          <div>
+            <div class="dotgrid" id="dots" role="group" aria-label="Inspect the 60 update cases"></div>
+            <div class="legend"><span>Priority</span><span>In list</span><span>Miss or error</span></div>
+            <p class="mono" id="case"></p>
+          </div>
+        </div>
+      </div>
+      <p class="small">A clue is a case-specific keyword or phrase visible in the output. It is a proxy for finding the update. It cannot verify that an answer is correct. This is one person’s history, including 59 development cases. One update was filtered out as already known.</p>
+      <div class="row"><a class="link" data-proof href="evidence/replay.jpg">Inspect replay 54 ↗</a> <a class="link" href="data/replay.json" download>Get 83 case scores ↓</a></div>
+    </div>
+  </section>
+
+  <section class="wrap local">
+    <div><p class="kicker">Try it locally</p><h2>How big was your last check?</h2>
+    <p>Inspect cache writes in your own agent log. A sample file is included.</p></div>
+    <a class="button" href="check.html">Open the log reader <span aria-hidden="true">→</span></a>
+  </section>
+</main>
+<footer class="wrap">
+  <a class="brand" href="#top"><img src="bell.svg" width="36" height="36" alt="">Doorman</a>
+  <a href="https://dev.to/challenges/sentry-2026-12-02">Sentry Agent Tracing Challenge ↗</a>
+  <a href="https://github.com/Automationbot24x7/doorman-traces">Code &amp; methods ↗</a>
+</footer>
+<dialog id="film" aria-labelledby="movie-name">
+  <div class="dialog-head"><b id="movie-name">Doorman · 1 min 14 s</b><button data-close>Close ×</button></div>
+  <video controls playsinline preload="none" aria-label="Doorman case study, narrated with open captions" src="doorman.mp4"><track kind="captions" label="English" src="doorman.vtt" srclang="en"></video>
+  <div class="dialog-foot"><span>AI narration · Captions included</span><a href="transcript.html">Read transcript</a><a href="doorman.mp4">MP4 ↗</a></div>
+</dialog>
+<dialog id="proof" aria-labelledby="proof-title">
+  <div class="dialog-head"><b id="proof-title">Sentry</b><button data-close>Close ×</button></div>
+  <a target="_blank" rel="noopener" id="full"><img id="evidence" alt=""></a>
+  <div class="dialog-foot"><span id="note"></span><span>Open image to zoom ↗</span></div>
+</dialog>
+</body>
+</html>

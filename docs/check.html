@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; font-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local log reader · Doorman</title>
+  <meta name="description" content="Count first-call cache writes in one Claude Code conversation. The log is read in your browser.">
+  <link rel="icon" href="bell.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="check.js"></script>
+</head>
+<body>
+<header class="bar wrap"><a class="brand" href="./"><img width="47" height="47" src="bell.svg" alt="">Doorman</a><a class="link" href="./">Back to story</a></header>
+<main class="wrap reader section">
+  <p class="kicker">Local log reader</p>
+  <h1>How much did your agent write to cache?</h1>
+  <p>Pick a single Claude Code conversation in JSONL format. Your browser counts the tokens here. It doesn’t upload the file, save the messages or display the conversation.</p>
+  <div class="actions">
+    <button class="button" id="pick">Choose a .jsonl file</button>
+    <input hidden id="log" type="file" accept=".jsonl,.ndjson,.txt" aria-label="One JSONL conversation">
+    <button class="link" id="sample">Try the sample</button>
+  </div>
+  <noscript>Enable JavaScript to read a file.</noscript>
+  <p role="status" id="message"></p>
+  <div class="receipt" id="report" hidden>
+    <div class="stub"><b id="source">Local result</b><button class="link" id="clear">Clear</button></div>
+    <dl id="metrics"></dl>
+    <p class="small" id="notice"></p>
+  </div>
+  <details>
+    <summary>What counts as cold?</summary>
+    <p>I flag the first model call after a measured gap when its input exceeds 20,000 tokens and fewer than half came from cache. This rule can also catch a change of model or prompt. The reader counts after the first answer and ignores duplicate assistant fragments, tool results and side chains.</p>
+    <p>Questions are short status requests, at most 45 characters, matched by a broad pattern. This is an estimate. Logs without an origin field are treated as human turns.</p>
+  </details>
+  <details>
+    <summary>Where do the dollars come from?</summary>
+    <p>The estimate covers cache writes on flagged first calls. It uses the experiment’s December 2026 list rates for Opus 5.5 and Haiku 5.5. A flat plan can cost you the same either way. Calls on other models still count toward the token total.</p>
+    <p>For one million tokens, five-minute and one-hour writes are $5 and $8 on Opus, or $0.125 and $0.20 on Haiku. Over 100,000 input tokens on Haiku, this calculator multiplies the rates by five. Unspecified writes use the one-hour rate. <a href="https://platform.claude.com/docs/en/about-claude/pricing">Check current prices ↗</a></p>
+  </details>
+  <details>
+    <summary>Can I run it offline?</summary>
+    <p>Yes. Load this page and disconnect before choosing the file. Or serve the <code>docs</code> folder on localhost as described in the <a href="https://github.com/Automationbot24x7/doorman-traces">repository</a>. This page has no analytics, no external scripts and a policy blocking network connections from scripts. Keep your transcript private.</p>
+  </details>
+</main>
+</body>
+</html>

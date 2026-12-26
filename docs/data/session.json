@@ -1,0 +1,160 @@
+[
+  {
+    "at": 29.062,
+    "kind": "start",
+    "conversation": "lantern-e13cddefa3",
+    "model": "qwen3.5-4b"
+  },
+  {
+    "at": 29.067,
+    "kind": "ask",
+    "mode": "arrival",
+    "question": "any news?"
+  },
+  {
+    "at": 29.082,
+    "kind": "tool",
+    "name": "board",
+    "count": 2
+  },
+  {
+    "at": 29.087,
+    "kind": "tool",
+    "name": "mail",
+    "count": 1
+  },
+  {
+    "at": 31.205,
+    "kind": "result",
+    "mode": "arrival",
+    "status": "priority",
+    "usage": {
+      "input": 559,
+      "output": 9,
+      "calls": 1
+    },
+    "trace": "e13880dbbf5940dc8aac98a6f9485fae",
+    "text": "1 to read first.\n  1. [result] The Lantern Jam finalists are out. Your entry is on the shortlist.\nOther items\n  2. [advert] Weekend sale. Save 20% on our entire collection of desk lamps.\n3 items checked in 2.14s.",
+    "elapsed": 2.135,
+    "sources": 2,
+    "closed": 0,
+    "seen": 3,
+    "known": 1,
+    "candidates": 2,
+    "priority": 1
+  },
+  {
+    "at": 31.207,
+    "kind": "ask",
+    "mode": "repeat",
+    "question": "any news?"
+  },
+  {
+    "at": 31.213,
+    "kind": "tool",
+    "name": "board",
+    "count": 2
+  },
+  {
+    "at": 31.217,
+    "kind": "tool",
+    "name": "mail",
+    "count": 1
+  },
+  {
+    "at": 31.218,
+    "kind": "result",
+    "mode": "repeat",
+    "status": "unchanged",
+    "usage": {
+      "input": 0,
+      "output": 0,
+      "calls": 0
+    },
+    "trace": "c8def20a09eb462a9bcdc647de516d56",
+    "text": "No changes detected in the checked sources.\n3 items checked in 0.01s.",
+    "elapsed": 0.011,
+    "sources": 2,
+    "closed": 0,
+    "seen": 3,
+    "known": 3,
+    "candidates": 0,
+    "priority": 0
+  },
+  {
+    "at": 31.219,
+    "kind": "ask",
+    "mode": "outage",
+    "question": "any news?"
+  },
+  {
+    "at": 31.225,
+    "kind": "tool",
+    "name": "board",
+    "count": 2
+  },
+  {
+    "at": 31.225,
+    "kind": "tool",
+    "name": "mail",
+    "failed": true
+  },
+  {
+    "at": 31.227,
+    "kind": "result",
+    "mode": "outage",
+    "status": "incomplete",
+    "usage": {
+      "input": 0,
+      "output": 0,
+      "calls": 0
+    },
+    "trace": "bb2f6039f6b640c2a94053ea0d9a64b1",
+    "text": "Check incomplete.\nCould not check mail.\n2 items checked in 0.01s.",
+    "elapsed": 0.006,
+    "sources": 2,
+    "closed": 1,
+    "seen": 2,
+    "known": 2,
+    "candidates": 0,
+    "priority": 0
+  },
+  {
+    "at": 31.228,
+    "kind": "ask",
+    "mode": "recovery",
+    "question": "any news?"
+  },
+  {
+    "at": 31.231,
+    "kind": "tool",
+    "name": "board",
+    "count": 2
+  },
+  {
+    "at": 31.25,
+    "kind": "tool",
+    "name": "mail",
+    "count": 1
+  },
+  {
+    "at": 31.976,
+    "kind": "result",
+    "mode": "recovery",
+    "status": "priority",
+    "usage": {
+      "input": 537,
+      "output": 5,
+      "calls": 1
+    },
+    "trace": "566e49c506164698a030400c4eca2152",
+    "text": "1 to read first.\n  1. [result] The judges moved the results date to January 12.\n3 items checked in 0.75s.",
+    "elapsed": 0.747,
+    "sources": 2,
+    "closed": 0,
+    "seen": 3,
+    "known": 2,
+    "candidates": 1,
+    "priority": 1
+  }
+]
