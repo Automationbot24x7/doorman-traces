@@ -293,7 +293,9 @@ def chat(rules, question, answers, grammar, usage):
                 ),
                 "gen_ai.usage.total_tokens": u["prompt_tokens"] + u["completion_tokens"],
                 "gen_ai.cost.total_tokens": 0.0,
-                "gen_ai.output.messages": say("assistant", f"[{answers} category codes]"),
+                "gen_ai.output.messages": say(
+                    "assistant", f"[{answers} category {'code' if answers == 1 else 'codes'}]"
+                ),
             }
         )
         return c["message"]["content"], (c.get("logprobs") or {}).get("content") or []
@@ -506,7 +508,11 @@ def at_the_door(question, page, look, knows, rules, conversation, done=None, **a
                 if r["partial"]:
                     agent.status = "error"
                     root.status = "error"
-                summary = f"{r['status']} | {len(up)} priority, {len(excerpts(r))} displayed, {len(r['closed'])} failed sources"
+                failures = len(r["closed"])
+                summary = (
+                    f"{r['status']} | {len(up)} priority, {len(excerpts(r))} displayed, "
+                    f"{failures} failed {'source' if failures == 1 else 'sources'}"
+                )
                 agent.set_attributes({"gen_ai.output.messages": say("assistant", summary), **notes})
                 root.set_attributes({**notes, **(done(r) if done else {})})
     return r

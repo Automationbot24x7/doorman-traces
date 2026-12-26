@@ -146,6 +146,14 @@ nav {display:flex;align-items:center;gap:clamp(1.4rem,3vw,3rem);font-size:.96rem
 #reply::first-line {font-size:1.3rem;font-weight:720;line-height:1.85}
 .run-footer {padding-block:.74rem}
 .run-footer button {text-decoration:underline;text-underline-offset:4px}
+.turn-proof {font-size:.94rem;font-weight:760;text-decoration-thickness:1.7px;padding:.28rem 0}
+.turn-proof:hover {color:var(--red)}
+.offline {border-top:1.5px solid var(--ink);margin-top:1.65rem;padding-top:1.2rem}
+.offline summary {cursor:pointer;font-weight:735;letter-spacing:-.022em;font-size:1.25rem;line-height:1.3}
+.offline summary:hover {text-decoration:underline;text-underline-offset:.2em}
+.offline p {max-width:87ch;margin-top:1rem}
+.offline .proofs {margin:1.4rem 0}
+.offline .proofs img {aspect-ratio:1268 / 597}
 #id {font-size:.7rem;overflow-wrap:anywhere}
 .fine {justify-content:space-between;gap:1em;margin-top:1.6em}
 .proofs {gap:2rem}
@@ -264,6 +272,7 @@ body:has(dialog[open]) {overflow:hidden}
   #receipt {white-space:normal}
   #reply {font-size:.95rem;margin-top:.56em}
   .run-footer {padding:.95rem}
+  .run-footer #id {order:3;width:100%}
   .run-footer button {padding-block:.36em}
   pre {font-size:.83rem;padding:1.1em 1em}
   .proofs {margin-top:1.25em}

@@ -118,9 +118,10 @@
       <div class="spread intro">
         <div>
           <p class="kicker">03 / At the front desk</p>
-          <h2>Ask without waking <br>the giant.</h2>
+          <h2>Which check <br>would you trust?</h2>
         </div>
-        <div><p>My first agent invented a source called “Promotions page.” Now Python checks each configured source. A small local model ranks the new items. You see their actual words and decide whether to call the big agent.</p>
+        <div><p>Try <b>Ask again</b>, then <b>Lose mail access</b>. Both use zero model tokens. Open each Sentry trace to see why only one answer can say nothing changed.</p>
+          <p class="small">My first agent invented a source called “Promotions page.” Now Python checks each configured source and a small local model ranks the new items.</p>
           <div class="row"><a class="link" data-proof href="evidence/failed-tool.jpg">Failed lookup ↗</a><a class="link" data-proof href="evidence/fixed-tool.jpg">Same case, fixed lookup ↗</a></div>
         </div>
       </div>
@@ -143,10 +144,29 @@
             <p id="reply" aria-live="polite"></p>
           </div>
         </div>
-        <div class="run-footer"><span id="id" class="mono"></span><button id="again">Replay this check <span aria-hidden="true">↻</span></button></div>
+        <div class="run-footer">
+          <a class="turn-proof" data-proof id="turn-proof" href="evidence/trace-arrival.jpg">Open this Sentry trace ↗</a>
+          <span id="id" class="mono"></span>
+          <button id="again">Replay this check <span aria-hidden="true">↻</span></button>
+        </div>
       </div>
       <p id="replay-fallback">The <a href="data/session.json">actual four checks</a> are also shown in the <a href="evidence/conversation-after.jpg" data-proof>Sentry conversation</a>.</p>
       <div class="fine"><span>Recorded output from <a href="https://github.com/Automationbot24x7/doorman-traces/blob/main/demo.py">demo.py</a> using Qwen3.5-4B on llama.cpp. No model runs in this page.</span><a class="link" data-proof href="evidence/mailbox-down.jpg">See the failed mail tool ↗</a></div>
+      <details class="offline" id="compare">
+        <summary>Why was the fastest check a failure?</summary>
+        <p>The missing file failed in 0.35 ms. It was quicker to discover the mailbox was gone than to read it. In the Sentry screenshots, compare the green speed labels with the status of the second <code>look</code> call.</p>
+        <div class="proofs">
+          <figure>
+            <a href="evidence/trace-repeat.jpg" data-proof><img loading="lazy" src="evidence/trace-repeat.jpg" width="1268" height="597" alt="Repeat. Sentry shows two successful lookups, no model calls and zero errors."></a>
+            <figcaption><b>Repeat</b> · 9.85 ms agent span · Both sources read</figcaption>
+          </figure>
+          <figure>
+            <a href="evidence/trace-outage.jpg" data-proof><img loading="lazy" src="evidence/trace-outage.jpg" width="1268" height="597" alt="Outage. The faster agent span is red. The second tool failed and there were no model calls."></a>
+            <figcaption><b>Outage</b> · 5.70 ms agent span · Mail missing</figcaption>
+          </figure>
+        </div>
+        <p class="small">The replay clock includes the code around each agent span. The screenshots time the span itself. <a href="https://github.com/Automationbot24x7/doorman-traces#try-the-two-zero-token-checks">Run both checks offline</a> with <code>python demo.py --proof</code>. The SDK captures the new spans in memory. No account or model download is needed.</p>
+      </details>
     </div>
   </section>
 

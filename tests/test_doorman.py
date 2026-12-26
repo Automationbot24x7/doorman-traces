@@ -17,6 +17,7 @@ import door
 import doorman as app
 import watch
 from experiments.scope_probe import CID, attributes, local_client, probe
+from experiments.two_zeros import inspect as inspect_checks
 
 
 def check(sources, known=lambda z: False, cid="test-desk"):
@@ -174,6 +175,41 @@ class DoorTest(unittest.TestCase):
 
 
 class TraceTest(unittest.TestCase):
+    def test_offline_proof_runs_real_tools_without_contacting_a_server(self):
+        stdout = io.StringIO()
+        with (
+            patch.dict(os.environ, {"SENTRY_DSN": "http://unused@127.0.0.1/2"}),
+            patch("socket.socket.connect", side_effect=AssertionError("Network attempted")) as connect,
+            patch.object(app, "chat", side_effect=AssertionError("Model contacted")) as chat,
+            redirect_stdout(stdout),
+        ):
+            demo.proof(as_json=True)
+        connect.assert_not_called()
+        chat.assert_not_called()
+        repeat, outage = json.loads(stdout.getvalue())
+        self.assertEqual(repeat["conversation"], outage["conversation"])
+        self.assertNotEqual(repeat["trace"], outage["trace"])
+        self.assertEqual(repeat["look"], ["ok", "ok"])
+        self.assertEqual(outage["look"], ["ok", "FileNotFoundError"])
+        self.assertEqual([repeat["tokens"], outage["tokens"]], [0, 0])
+        self.assertTrue(repeat["complete"])
+        self.assertFalse(outage["complete"])
+        self.assertEqual(outage["answer"], "Check incomplete.")
+        self.assertNotIn(demo.NEWS, stdout.getvalue())
+
+    def test_offline_proof_detects_missing_child_spans_and_incorrect_scope(self):
+        transport = local_client()
+        events = []
+        demo.run(events.append, ("repeat", "outage"))
+        sentry_sdk.flush()
+        spans = transport.spans
+        child = next(s for s in spans if attributes(s).get("sentry.op") == "gen_ai.execute_tool")
+        with self.assertRaisesRegex(ValueError, "both lookups"):
+            inspect_checks(events, [s for s in spans if s is not child])
+        child["attributes"].pop(CID)
+        with self.assertRaisesRegex(ValueError, "lost in Conversations"):
+            inspect_checks(events, spans)
+
     def test_three_manually_instrumented_span_types(self):
         self.assertEqual(
             probe(True), {"execute_tool": "lantern", "chat": "lantern", "invoke_agent doorman": "lantern"}

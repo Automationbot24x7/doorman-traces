@@ -19,14 +19,14 @@ This is a [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026
 
 | Recorded turn | Model input + output | Agent time | Result |
 | --- | ---: | ---: | --- |
-| Arrival | 559 + 9 | 2.135 s | Shortlist notice |
-| Repeat | 0 + 0 | 0.011 s | No changes detected |
-| Missing mailbox | 0 + 0 | 0.006 s | Incomplete |
-| Recovery | 537 + 5 | 0.747 s | New date |
+| [Arrival](docs/evidence/trace-arrival.jpg) | 559 + 9 | 2.135 s | Shortlist notice |
+| [Repeat](docs/evidence/trace-repeat.jpg) | 0 + 0 | 0.011 s | No changes detected |
+| [Missing mailbox](docs/evidence/trace-outage.jpg) | 0 + 0 | 0.006 s | Incomplete |
+| [Recovery](docs/evidence/trace-recovery.jpg) | 537 + 5 | 0.747 s | New date |
 
-These are agent timings on one laptop, with the server ready. A cold model load, reading a real conversation log and sending the trace can take additional time. Local inference used no hosted model API. Hardware and electricity still have a cost.
+Click a row label to see the matching Sentry trace. These are local check times on one laptop with the server ready. The clock includes setting up the trace around the agent span, so it runs slightly longer than the agent alone. A cold model load, reading a real conversation log and sending the trace can take additional time. Local inference used no hosted model API. Hardware and electricity still have a cost.
 
-## Verify without an account
+## Try the two zero-token checks
 
 Use Python 3.12 or later. The first command needs only the standard library.
 
@@ -39,6 +39,22 @@ Activate the environment with `.venv\Scripts\Activate.ps1` in PowerShell or `sou
 
 ```sh
 python -m pip install -r requirements.txt
+python demo.py --proof
+```
+
+This runs the actual Doorman code on two temporary files. Both sources are familiar. Then the mailbox is removed and the same question is asked again. There is no model download, account, or upload. The [checker](experiments/two_zeros.py) reads the Sentry Python SDK's output in memory. It checks the conversation ID, tool parents, errors and agent outcome against what the caller saw.
+
+```text
+Case     Board   Mail                Chats   Tokens   Outcome
+repeat   ok      ok                  0       0        unchanged
+outage   ok      FileNotFoundError   0       0        incomplete
+```
+
+Use `python demo.py --proof --json` to see the fresh trace IDs and results. [Compare the recorded pair](https://automationbot24x7.github.io/doorman-traces/?turn=outage#compare) to the new run.
+
+## Check the instrumentation and tests
+
+```sh
 python experiments/scope_probe.py
 python -m unittest discover -s tests -v
 ```
@@ -102,6 +118,6 @@ The first command imports turns whose prompts were in the past two days. The sec
 
 ## Credits and scope
 
-Work on this entry began December 24, 2026. The coding agent and earlier chat logs were existing inputs. The watcher, Doorman, experiment, replay study and illustrated demo were made for this challenge. AI assisted development and writing. The narration is synthetic.
+Work on this entry began December 24, 2026. The coding agent and earlier chat logs were existing inputs. The watcher, Doorman, experiment, replay study and illustrated demo were made for this challenge. The idea and review were mine. I used AI assistance for coding and drafting. The narration is synthetic.
 
 See [methods and attribution](METHODS.md#sources-and-attribution) for the model, harnesses, rates, book and font. The data in this repository excludes personal messages and the original private source material.

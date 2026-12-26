@@ -27,6 +27,10 @@ function setupDialogs() {
     'fixed-tool': ['Same input, deterministic lookup', 'Python checked the configured source. The sorter still flagged a quiet case.'],
     replay: ['Case 54 · Saved sources', 'Two lookups and one model call. 946 input tokens, 52 output tokens.'],
     demo: ['First run · Arrival trace', 'Two tools ran and the local model used 568 tokens.'],
+    'trace-arrival': ['1 / Mail arrives', 'Two lookups found three items. One was already known. Ranking the other two used 559 input and 9 output tokens.'],
+    'trace-repeat': ['2 / Ask again', 'Both lookups succeeded. All three items were familiar. No model call was needed.'],
+    'trace-outage': ['3 / Lose mail access', 'The second lookup failed in 0.35 ms. The agent and the tool both report the failure. This check also used zero model tokens.'],
+    'trace-recovery': ['4 / Restore mail', 'After the mailbox returned, the local model ranked one new item using 537 input and 5 output tokens.'],
     'conversation-before': ['Before · Agent rows only', 'The four traces were grouped together. The model and tool rows were missing.'],
     'conversation-after': ['After · ID on the current scope', 'A fresh run reports two calls and 1.1K tokens. The CLI counted 568 + 542.'],
     'mailbox-down': ['Outage · Missing file', 'The second look tool failed. The agent returned “Check incomplete.”']
@@ -208,6 +212,8 @@ function recordedRun(data) {
     const events = data.slice(i+1, data.indexOf(result)+1);
     highlight(turns,'turn',index);
     find('#id').textContent = 'Trace ' + result.trace;
+    find('#turn-proof').href = 'evidence/trace-' + result.mode + '.jpg';
+    find('#turn-proof').setAttribute('aria-label', 'Open this Sentry trace for ' + result.mode);
     c.replaceChildren();
     state.className='mono'; state.textContent='Checking…';
     summary.textContent=''; reply.textContent='';
@@ -235,7 +241,9 @@ function recordedRun(data) {
   find('#again').onclick = () => turn(active,true);
   find('#run').hidden = false;
   find('#replay-fallback').hidden = true;
-  turn(0,false);
+  const linked = answers.findIndex(r => r.mode === new URLSearchParams(location.search).get('turn'));
+  turn(linked < 0 ? 0 : linked,false);
+  if (location.hash === '#compare') find('#compare').open = true;
 }
 
 function score(rows) {
